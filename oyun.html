@@ -1,0 +1,78 @@
+<h2>Seken Top Oyunu</h2>
+<p>Kutuyu hareket ettirmek için fareyi (mouse) sağa sola oynatın.</p>
+
+<canvas id="oyunAlani" width="400" height="300" style="border:2px solid black; background:#eee;"></canvas>
+
+<script>
+    var canvas = document.getElementById("oyunAlani");
+    var ctx = canvas.getContext("2d");
+    
+    // Topun başlangıç yeri ve hızı
+    var x = canvas.width / 2;
+    var y = canvas.height - 30;
+    var dx = 2;
+    var dy = -2;
+    var ballRadius = 10;
+    
+    // Alttaki mavi çubuğun boyutları
+    var paddleHeight = 10;
+    var paddleWidth = 75;
+    var paddleX = (canvas.width - paddleWidth) / 2;
+
+    // Fare hareketini yakala
+    document.addEventListener("mousemove", mouseMoveHandler, false);
+
+    function mouseMoveHandler(e) {
+        var relativeX = e.clientX - canvas.offsetLeft;
+        if(relativeX > 0 && relativeX < canvas.width) {
+            paddleX = relativeX - paddleWidth / 2;
+        }
+    }
+
+    // Oyunu sürekli çizdiren fonksiyon
+    function ciz() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Kırmızı topu çiz
+        ctx.beginPath();
+        ctx.arc(x, y, ballRadius, 0, Math.PI*2);
+        ctx.fillStyle = "red";
+        ctx.fill();
+        ctx.closePath();
+        
+        // Mavi çubuğu çiz
+        ctx.beginPath();
+        ctx.rect(paddleX, canvas.height - paddleHeight, paddleWidth, paddleHeight);
+        ctx.fillStyle = "blue";
+        ctx.fill();
+        ctx.closePath();
+        
+        // Duvarlardan sekme kontrolleri
+        if(x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
+            dx = -dx;
+        }
+        if(y + dy < ballRadius) {
+            dy = -dy;
+        } else if(y + dy > canvas.height - ballRadius) {
+            // Çubuğa çarptıysa sek
+            if(x > paddleX && x < paddleX + paddleWidth) {
+                dy = -dy;
+            } else {
+                // Iskalarca top başa döner
+                x = canvas.width / 2;
+                y = canvas.height - 30;
+                dx = 2;
+                dy = -2;
+            }
+        }
+        
+        x += dx;
+        y += dy;
+    }
+
+    // Oyunu başlat
+    setInterval(ciz, 10);
+</script>
+
+<br><br>
+<p>İşiniz bitince bu sekmeyi kapatıp ana sayfaya dönebilirsiniz.</p>
